@@ -1,0 +1,10 @@
+com\nshop\controller\ClienteController.class
+com\nshop\model\Pedido.class
+com\nshop\NShopApplication.class
+com\nshop\model\Produto.class
+com\nshop\repository\ClienteRepository.class
+com\nshop\model\Cliente.class
+com\nshop\controller\ProdutoController.class
+com\nshop\repository\ProdutoRepository.class
+com\nshop\controller\PedidoController.class
+com\nshop\repository\PedidoRepository.class
