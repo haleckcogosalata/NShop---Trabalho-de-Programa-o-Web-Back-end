@@ -3,10 +3,10 @@ package com.nshop.controller;
 import com.nshop.model.Cliente;
 import com.nshop.repository.ClienteRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/clientes")
@@ -26,29 +26,28 @@ public class ClienteController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Cliente> consultarPorId(@PathVariable Long id) {
-        return repository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Cliente consultarPorId(@PathVariable Long id) {
+        Optional<Cliente> cliente = repository.findById(id);
+        if (cliente.isPresent()) {
+            return cliente.get();
+        }
+        return null;
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> apagar(@PathVariable Long id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+    public void apagar(@PathVariable Long id) {
+        repository.deleteById(id);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Cliente> atualizar(@PathVariable Long id, @RequestBody Cliente clienteAtualizado) {
-        return repository.findById(id)
-                .map(cliente -> {
-                    cliente.setNome(clienteAtualizado.getNome());
-                    cliente.setClienteDesde(clienteAtualizado.getClienteDesde());
-                    return ResponseEntity.ok(repository.save(cliente));
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public Cliente atualizar(@PathVariable Long id, @RequestBody Cliente clienteAtualizado) {
+        Optional<Cliente> clienteBanco = repository.findById(id);
+        if (clienteBanco.isPresent()) {
+            Cliente cliente = clienteBanco.get();
+            cliente.setNome(clienteAtualizado.getNome());
+            cliente.setClienteDesde(clienteAtualizado.getClienteDesde());
+            return repository.save(cliente);
+        }
+        return null;
     }
 }

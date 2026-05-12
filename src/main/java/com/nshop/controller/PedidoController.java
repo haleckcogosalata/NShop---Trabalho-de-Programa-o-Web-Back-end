@@ -3,10 +3,10 @@ package com.nshop.controller;
 import com.nshop.model.Pedido;
 import com.nshop.repository.PedidoRepository;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/pedidos")
@@ -26,30 +26,29 @@ public class PedidoController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Pedido> consultarPorId(@PathVariable Long id) {
-        return repository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public Pedido consultarPorId(@PathVariable Long id) {
+        Optional<Pedido> pedido = repository.findById(id);
+        if (pedido.isPresent()) {
+            return pedido.get();
+        }
+        return null;
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> apagar(@PathVariable Long id) {
-        if (repository.existsById(id)) {
-            repository.deleteById(id);
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+    public void apagar(@PathVariable Long id) {
+        repository.deleteById(id);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Pedido> atualizar(@PathVariable Long id, @RequestBody Pedido pedidoAtualizado) {
-        return repository.findById(id)
-                .map(pedido -> {
-                    pedido.setClientId(pedidoAtualizado.getClientId());
-                    pedido.setProdutoId(pedidoAtualizado.getProdutoId());
-                    pedido.setQuantidade(pedidoAtualizado.getQuantidade());
-                    return ResponseEntity.ok(repository.save(pedido));
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public Pedido atualizar(@PathVariable Long id, @RequestBody Pedido pedidoAtualizado) {
+        Optional<Pedido> pedidoBanco = repository.findById(id);
+        if (pedidoBanco.isPresent()) {
+            Pedido pedido = pedidoBanco.get();
+            pedido.setClientId(pedidoAtualizado.getClientId());
+            pedido.setProdutoId(pedidoAtualizado.getProdutoId());
+            pedido.setQuantidade(pedidoAtualizado.getQuantidade());
+            return repository.save(pedido);
+        }
+        return null;
     }
 }
