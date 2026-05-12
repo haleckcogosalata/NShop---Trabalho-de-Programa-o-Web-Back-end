@@ -40,4 +40,16 @@ public class ProdutoController {
         }
         return ResponseEntity.notFound().build();
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Produto> atualizar(@PathVariable Long id, @RequestBody Produto produtoAtualizado) {
+        return repository.findById(id)
+                .map(produto -> {
+                    produto.setNome(produtoAtualizado.getNome());
+                    produto.setPreco(produtoAtualizado.getPreco());
+                    produto.setEstoque(produtoAtualizado.getEstoque());
+                    return ResponseEntity.ok(repository.save(produto));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
 }

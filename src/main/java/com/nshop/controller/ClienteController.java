@@ -40,4 +40,15 @@ public class ClienteController {
         }
         return ResponseEntity.notFound().build();
     }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<Cliente> atualizar(@PathVariable Long id, @RequestBody Cliente clienteAtualizado) {
+        return repository.findById(id)
+                .map(cliente -> {
+                    cliente.setNome(clienteAtualizado.getNome());
+                    cliente.setClienteDesde(clienteAtualizado.getClienteDesde());
+                    return ResponseEntity.ok(repository.save(cliente));
+                })
+                .orElse(ResponseEntity.notFound().build());
+    }
 }
